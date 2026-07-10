@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>لوحة التحكم - إدارة المنصة</title>
+    <style>
+        body { font-family: sans-serif; background: #f8f9fa; margin: 0; padding: 20px; }
+        .container { max-width: 900px; margin: auto; background: white; padding: 30px; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
+        .header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #eee; padding-bottom: 15px; margin-bottom: 30px; }
+        .form-group { margin-bottom: 20px; }
+        label { display: block; margin-bottom: 5px; font-weight: bold; }
+        input[type="text"], textarea, input[type="file"] { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 6px; box-sizing: border-box; }
+        textarea { height: 120px; resize: vertical; }
+        .btn-add { background: #2ecc71; color: white; padding: 10px 25px; border: none; border-radius: 6px; cursor: pointer; font-size: 1rem; }
+        .btn-add:hover { background: #27ae60; }
+        .logout { color: #e74c3c; text-decoration: none; font-weight: bold; }
+        
+        .posts-list { margin-top: 40px; }
+        .post-item { display: flex; justify-content: space-between; align-items: center; background: #f9f9f9; padding: 15px; border: 1px solid #eee; border-radius: 8px; margin-bottom: 10px; }
+        .btn-delete { background: #e74c3c; color: white; padding: 6px 15px; text-decoration: none; border-radius: 4px; font-size: 0.9rem; }
+        .btn-delete:hover { background: #c0392b; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h2>🛠️ لوحة تحكم منصة الدكتور أيوب</h2>
+            <a href="/admin/logout" class="logout">تسجيل الخروج ↩</a>
+        </div>
+
+        <!-- نموذج رفع منشور جديد -->
+        <h3>📝 إضافة مقال أو مادة طبية جديدة (صورة / فيديو / نص)</h3>
+        <form action="/admin/post/add" method="POST" enctype="multipart/form-data">
+            <div class="form-group">
+                <label>عنوان المقال / المنشور:</label>
+                <input type="text" name="title" required placeholder="مثال: نصائح للوقاية من الفتاق">
+            </div>
+            <div class="form-group">
+                <label>المحتوى الطبي / التفاصيل:</label>
+                <textarea name="content" required placeholder="اكتب النصائح الطبية أو تفاصيل المنشور هنا..."></textarea>
+            </div>
+            <div class="form-group">
+                <label>إرفاق ميديا (صورة أو فيديو - اختياري):</label>
+                <input type="file" name="file" accept="image/*,video/*">
+            </div>
+            <button type="submit" class="btn-add">➕ نشر الآن على الموقع</button>
+        </form>
+
+        <!-- إدارة المنشورات الحالية -->
+        <div class="posts-list">
+            <h3>🗂️ المنشورات الحالية المرفوعة (تعديل وحذف)</h3>
+            {% if posts %}
+                {% for post in posts %}
+                    <div class="post-item">
+                        <div>
+                            <strong>{{ post.title }}</strong> 
+                            <span style="color: #888; font-size: 0.8rem;">({{ post.file_type or 'نص فقط' }})</span>
+                        </div>
+                        <a href="/admin/post/delete/{{ post.id }}" class="btn-delete" onclick="return confirm('هل أنت متأكد من حذف هذا المنشور نهائياً؟')">🗑️ حذف</a>
+                    </div>
+                {% endfor %}
+            {% else %}
+                <p style="color: #888;">لا توجد منشورات حالية في قاعدة البيانات.</p>
+            {% endif %}
+        </div>
+    </div>
+</body>
+</html>
